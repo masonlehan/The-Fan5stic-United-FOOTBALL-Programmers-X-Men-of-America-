@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
@@ -27,7 +28,16 @@ public class LevelTimer : MonoBehaviour
     public Color quitColor = Color.red;
     public Color quitSelectedColor = new Color(1f, 0.5f, 0.5f);
 
+    public AudioSource audioSource;
+    public AudioClip levelMusic;
+    public AudioClip countdownMusic;
+    public float levelMusicVolume = 0.5f;
+    public float countdownMusicVolume = 0.25f;
+    public AudioClip gameOverMusic;
+    public float gameOverMusicVolume = 0.5f;
+
     private bool timerRunning = true;
+    private bool countdownMusicPlaying = false;
     private int selectedOption = 0;
 
     void Start()
@@ -35,6 +45,14 @@ public class LevelTimer : MonoBehaviour
         Time.timeScale = 1f;
         timesUpPanel.SetActive(false);
         UpdateTimerDisplay();
+
+        if (audioSource != null && levelMusic != null)
+        {
+            audioSource.clip = levelMusic;
+            audioSource.volume = levelMusicVolume;
+            audioSource.loop = true;
+            audioSource.Play();
+        }
     }
 
     void Update()
@@ -43,14 +61,40 @@ public class LevelTimer : MonoBehaviour
         {
             timeRemaining -= Time.deltaTime;
 
+            if (timeRemaining <= 20f && !countdownMusicPlaying)
+            {
+                countdownMusicPlaying = true;
+
+                if (audioSource != null && countdownMusic != null)
+                {
+                    audioSource.Stop();
+                    audioSource.clip = countdownMusic;
+                    audioSource.volume = countdownMusicVolume;
+                    audioSource.loop = true;
+                    audioSource.Play();
+                }
+            }
+
             if (timeRemaining <= 0)
             {
                 timeRemaining = 0;
                 timerRunning = false;
-
                 timesUpPanel.SetActive(true);
-                Time.timeScale = 0f;
+                
+                if (audioSource != null)
+                {
+                    audioSource.Stop();
 
+                    if (gameOverMusic != null)
+                    {
+                        audioSource.clip = gameOverMusic;
+                        audioSource.volume = gameOverMusicVolume;
+                        audioSource.loop = false;
+                        audioSource.Play();
+                    }
+                }
+                
+                Time.timeScale = 0f;
                 UpdateMenu();
             }
 
@@ -67,7 +111,6 @@ public class LevelTimer : MonoBehaviour
         timerText.text = "Time: " + Mathf.CeilToInt(timeRemaining);
     }
 
-    
     void HandleMenuInput()
     {
         bool moveUp = false;
@@ -79,16 +122,20 @@ public class LevelTimer : MonoBehaviour
             moveUp = Keyboard.current.upArrowKey.wasPressedThisFrame;
             moveDown = Keyboard.current.downArrowKey.wasPressedThisFrame;
 
-            select = Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame;
+            select = Keyboard.current.spaceKey.wasPressedThisFrame ||
+                     Keyboard.current.enterKey.wasPressedThisFrame;
         }
 
         if (Gamepad.current != null)
         {
-            moveUp |= Gamepad.current.dpad.up.wasPressedThisFrame || Gamepad.current.leftStick.up.wasPressedThisFrame;
-            
-            moveDown |= Gamepad.current.dpad.down.wasPressedThisFrame || Gamepad.current.leftStick.down.wasPressedThisFrame;
-            
-            select |= Gamepad.current.buttonSouth.wasPressedThisFrame || Gamepad.current.startButton.wasPressedThisFrame;
+            moveUp |= Gamepad.current.dpad.up.wasPressedThisFrame ||
+                      Gamepad.current.leftStick.up.wasPressedThisFrame;
+
+            moveDown |= Gamepad.current.dpad.down.wasPressedThisFrame ||
+                        Gamepad.current.leftStick.down.wasPressedThisFrame;
+
+            select |= Gamepad.current.buttonSouth.wasPressedThisFrame ||
+                      Gamepad.current.startButton.wasPressedThisFrame;
         }
 
         if (moveUp || moveDown)
@@ -109,7 +156,6 @@ public class LevelTimer : MonoBehaviour
             }
         }
     }
-
 
     void UpdateMenu()
     {
@@ -134,8 +180,6 @@ public class LevelTimer : MonoBehaviour
     public void QuitGame()
     {
         Time.timeScale = 1f;
-
-        Debug.Log("Quitting Game!");
 
         #if UNITY_EDITOR
         EditorApplication.isPlaying = false;

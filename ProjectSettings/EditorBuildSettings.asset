@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/LevelDemo/Third Level.unity
     guid: 33ba9984a71bd39459a663de7ad775cf
   - enabled: 1
+    path: Assets/LevelDemo/Fourth Level.unity
+    guid: 09f55ed8171242e4c8fe0f730ee856ea
+  - enabled: 1
     path: Assets/LevelDemo/ThankYou.unity
     guid: 9e4f5044416f6034882b03893bd1416d
   m_configObjects:
