@@ -1,19 +1,18 @@
-
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using TMPro;
-
-#if UNITY_EDITOR
-using UnityEditor;
-#endif
+using System.Collections;
 
 public class LevelTimer : MonoBehaviour
 {
     public float timeRemaining = 60f;
 
+    public Rigidbody2D playerRb;
+
     public TMP_Text timerText;
+    public TMP_Text countdownText;
     public GameObject timesUpPanel;
     public GameObject levelCompletePanel;
 
@@ -34,9 +33,18 @@ public class LevelTimer : MonoBehaviour
     public Color quitSelectedColor = new Color(1f, 0.5f, 0.5f);
 
     public AudioSource audioSource;
+    public AudioSource sfxSource;
+
     public AudioClip levelMusic;
     public AudioClip countdownMusic;
     public AudioClip gameOverMusic;
+
+    public AudioClip countdownTickSound;
+    public AudioClip countdownGoSound;
+    public AudioClip gameOverSound;
+    public AudioClip levelCompleteSound;
+    public AudioClip menuMoveSound;
+    public AudioClip menuSelectSound;
 
     [Range(0f, 1f)]
     public float levelMusicVolume = 0.5f;
@@ -47,7 +55,11 @@ public class LevelTimer : MonoBehaviour
     [Range(0f, 1f)]
     public float gameOverMusicVolume = 0.5f;
 
-    private bool timerRunning = true;
+    [Range(0f, 1f)]
+    public float soundEffectVolume = 1f;
+
+    private bool timerRunning = false;
+    private bool countdownActive = true;
     private bool countdownMusicPlaying = false;
     private bool levelWon = false;
     private int selectedOption = 0;
@@ -55,8 +67,13 @@ public class LevelTimer : MonoBehaviour
     void Start()
     {
         Time.timeScale = 1f;
+
         timesUpPanel.SetActive(false);
         levelCompletePanel.SetActive(false);
+
+        if (countdownText != null)
+            countdownText.gameObject.SetActive(true);
+
         UpdateTimerDisplay();
 
         if (audioSource != null && levelMusic != null)
@@ -66,6 +83,35 @@ public class LevelTimer : MonoBehaviour
             audioSource.loop = true;
             audioSource.Play();
         }
+
+        StartCoroutine(StartCountdown());
+    }
+
+    IEnumerator StartCountdown()
+    {
+        if (playerRb != null)
+        {
+            playerRb.linearVelocity = Vector2.zero;
+            playerRb.simulated = false;
+        }
+        
+        countdownText.gameObject.SetActive(true);
+        for (int i = 3; i > 0; i--)
+        {
+            countdownText.text = i.ToString();
+            PlaySFX(countdownTickSound);
+            yield return new WaitForSecondsRealtime(1f);
+        }
+        countdownText.text = "GO!";
+        PlaySFX(countdownGoSound);
+        
+        yield return new WaitForSecondsRealtime(0.5f);
+        
+        countdownText.gameObject.SetActive(false);
+
+        if (playerRb != null) playerRb.simulated = true;
+        countdownActive = false;
+        timerRunning = true;
     }
 
     void Update()
@@ -95,6 +141,8 @@ public class LevelTimer : MonoBehaviour
 
                 timesUpPanel.SetActive(true);
 
+                PlaySFX(gameOverSound);
+
                 if (audioSource != null)
                 {
                     audioSource.Stop();
@@ -114,7 +162,7 @@ public class LevelTimer : MonoBehaviour
 
             UpdateTimerDisplay();
         }
-        else
+        else if (!countdownActive)
         {
             HandleMenuInput();
         }
@@ -131,13 +179,22 @@ public class LevelTimer : MonoBehaviour
 
         levelCompletePanel.SetActive(true);
 
+        PlaySFX(levelCompleteSound);
+
         if (audioSource != null)
-        {
             audioSource.Stop();
-        }
 
         Time.timeScale = 0f;
+
         UpdateMenu();
+    }
+
+    void PlaySFX(AudioClip clip)
+    {
+        if (sfxSource != null && clip != null)
+        {
+            sfxSource.PlayOneShot(clip, soundEffectVolume);
+        }
     }
 
     void UpdateTimerDisplay()
@@ -145,6 +202,7 @@ public class LevelTimer : MonoBehaviour
         timerText.text = "Time: " + Mathf.CeilToInt(timeRemaining);
     }
 
+    
     void HandleMenuInput()
     {
         bool moveUp = false;
@@ -156,71 +214,72 @@ public class LevelTimer : MonoBehaviour
             moveUp = Keyboard.current.upArrowKey.wasPressedThisFrame;
             moveDown = Keyboard.current.downArrowKey.wasPressedThisFrame;
 
-            select = Keyboard.current.spaceKey.wasPressedThisFrame ||
-                     Keyboard.current.enterKey.wasPressedThisFrame;
+            select = Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame;
         }
 
         if (Gamepad.current != null)
         {
-            moveUp |= Gamepad.current.dpad.up.wasPressedThisFrame ||
-                      Gamepad.current.leftStick.up.wasPressedThisFrame;
+            moveUp |= Gamepad.current.dpad.up.wasPressedThisFrame || Gamepad.current.leftStick.up.wasPressedThisFrame;
 
-            moveDown |= Gamepad.current.dpad.down.wasPressedThisFrame ||
-                        Gamepad.current.leftStick.down.wasPressedThisFrame;
+            moveDown |= Gamepad.current.dpad.down.wasPressedThisFrame || Gamepad.current.leftStick.down.wasPressedThisFrame;
 
-            select |= Gamepad.current.buttonSouth.wasPressedThisFrame ||
-                      Gamepad.current.startButton.wasPressedThisFrame;
+        select |= Gamepad.current.buttonSouth.wasPressedThisFrame || Gamepad.current.startButton.wasPressedThisFrame;
         }
 
         if (moveUp || moveDown)
         {
             selectedOption = 1 - selectedOption;
+            PlaySFX(menuMoveSound);
             UpdateMenu();
         }
 
         if (select)
         {
-            if (levelWon)
-            {
-                if (selectedOption == 0)
-                    GoToNextLevel();
-                else
-                    QuitGame();
-            }
-            else
-            {
-                if (selectedOption == 0)
-                    RestartLevel();
-                else
-                    QuitGame();
-            }
+            StartCoroutine(SelectMenuOption());
         }
     }
+
+    IEnumerator SelectMenuOption()
+    {
+        PlaySFX(menuSelectSound);
+
+        yield return new WaitForSecondsRealtime(0.25f);
+
+        if (levelWon)
+        {
+            if (selectedOption == 0) GoToNextLevel();
+            
+            else
+            QuitGame();
+        }
+            
+        else
+        {
+            if (selectedOption == 0)
+            RestartLevel();
+                
+            else
+            QuitGame();
+            }
+        }
+
 
     void UpdateMenu()
     {
         if (levelWon)
         {
-            nextLevelButtonImage.color = selectedOption == 0
-                ? restartSelectedColor
-                : restartColor;
+            nextLevelButtonImage.color = selectedOption == 0 ? restartSelectedColor : restartColor;
 
-            winQuitButtonImage.color = selectedOption == 1
-                ? quitSelectedColor
-                : quitColor;
+            winQuitButtonImage.color = selectedOption == 1 ? quitSelectedColor : quitColor;
 
             nextLevelOutline.enabled = selectedOption == 0;
             winQuitOutline.enabled = selectedOption == 1;
         }
         else
         {
-            restartButtonImage.color = selectedOption == 0
-                ? restartSelectedColor
-                : restartColor;
+            restartButtonImage.color = selectedOption == 0 ? restartSelectedColor : restartColor;
 
-            quitButtonImage.color = selectedOption == 1
-                ? quitSelectedColor
-                : quitColor;
+            quitButtonImage.color = selectedOption == 1 ? quitSelectedColor : quitColor;
 
             restartOutline.enabled = selectedOption == 0;
             quitOutline.enabled = selectedOption == 1;
