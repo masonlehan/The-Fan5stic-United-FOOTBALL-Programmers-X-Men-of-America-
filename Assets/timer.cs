@@ -15,12 +15,17 @@ public class LevelTimer : MonoBehaviour
 
     public TMP_Text timerText;
     public GameObject timesUpPanel;
+    public GameObject levelCompletePanel;
 
     public Image restartButtonImage;
     public Image quitButtonImage;
+    public Image nextLevelButtonImage;
+    public Image winQuitButtonImage;
 
     public Outline restartOutline;
     public Outline quitOutline;
+    public Outline nextLevelOutline;
+    public Outline winQuitOutline;
 
     public Color restartColor = new Color(0f, 0.6f, 0f);
     public Color restartSelectedColor = new Color(0.5f, 1f, 0.5f);
@@ -31,19 +36,27 @@ public class LevelTimer : MonoBehaviour
     public AudioSource audioSource;
     public AudioClip levelMusic;
     public AudioClip countdownMusic;
-    public float levelMusicVolume = 0.5f;
-    public float countdownMusicVolume = 0.25f;
     public AudioClip gameOverMusic;
+
+    [Range(0f, 1f)]
+    public float levelMusicVolume = 0.5f;
+
+    [Range(0f, 1f)]
+    public float countdownMusicVolume = 0.25f;
+
+    [Range(0f, 1f)]
     public float gameOverMusicVolume = 0.5f;
 
     private bool timerRunning = true;
     private bool countdownMusicPlaying = false;
+    private bool levelWon = false;
     private int selectedOption = 0;
 
     void Start()
     {
         Time.timeScale = 1f;
         timesUpPanel.SetActive(false);
+        levelCompletePanel.SetActive(false);
         UpdateTimerDisplay();
 
         if (audioSource != null && levelMusic != null)
@@ -79,8 +92,9 @@ public class LevelTimer : MonoBehaviour
             {
                 timeRemaining = 0;
                 timerRunning = false;
+
                 timesUpPanel.SetActive(true);
-                
+
                 if (audioSource != null)
                 {
                     audioSource.Stop();
@@ -93,7 +107,7 @@ public class LevelTimer : MonoBehaviour
                         audioSource.Play();
                     }
                 }
-                
+
                 Time.timeScale = 0f;
                 UpdateMenu();
             }
@@ -104,6 +118,26 @@ public class LevelTimer : MonoBehaviour
         {
             HandleMenuInput();
         }
+    }
+
+    public void LevelComplete()
+    {
+        if (!timerRunning)
+            return;
+
+        timerRunning = false;
+        levelWon = true;
+        selectedOption = 0;
+
+        levelCompletePanel.SetActive(true);
+
+        if (audioSource != null)
+        {
+            audioSource.Stop();
+        }
+
+        Time.timeScale = 0f;
+        UpdateMenu();
     }
 
     void UpdateTimerDisplay()
@@ -146,29 +180,57 @@ public class LevelTimer : MonoBehaviour
 
         if (select)
         {
-            if (selectedOption == 0)
+            if (levelWon)
             {
-                RestartLevel();
+                if (selectedOption == 0)
+                    GoToNextLevel();
+                else
+                    QuitGame();
             }
             else
             {
-                QuitGame();
+                if (selectedOption == 0)
+                    RestartLevel();
+                else
+                    QuitGame();
             }
         }
     }
 
     void UpdateMenu()
     {
-        restartButtonImage.color = selectedOption == 0
-            ? restartSelectedColor
-            : restartColor;
+        if (levelWon)
+        {
+            nextLevelButtonImage.color = selectedOption == 0
+                ? restartSelectedColor
+                : restartColor;
 
-        quitButtonImage.color = selectedOption == 1
-            ? quitSelectedColor
-            : quitColor;
+            winQuitButtonImage.color = selectedOption == 1
+                ? quitSelectedColor
+                : quitColor;
 
-        restartOutline.enabled = selectedOption == 0;
-        quitOutline.enabled = selectedOption == 1;
+            nextLevelOutline.enabled = selectedOption == 0;
+            winQuitOutline.enabled = selectedOption == 1;
+        }
+        else
+        {
+            restartButtonImage.color = selectedOption == 0
+                ? restartSelectedColor
+                : restartColor;
+
+            quitButtonImage.color = selectedOption == 1
+                ? quitSelectedColor
+                : quitColor;
+
+            restartOutline.enabled = selectedOption == 0;
+            quitOutline.enabled = selectedOption == 1;
+        }
+    }
+
+    public void GoToNextLevel()
+    {
+        Time.timeScale = 1f;
+        SceneController.instance.NextLevel();
     }
 
     public void RestartLevel()
@@ -180,11 +242,6 @@ public class LevelTimer : MonoBehaviour
     public void QuitGame()
     {
         Time.timeScale = 1f;
-
-        #if UNITY_EDITOR
-        EditorApplication.isPlaying = false;
-        #else
         Application.Quit();
-        #endif
     }
 }

@@ -6,10 +6,14 @@ public class FinishPoint : MonoBehaviour
     {
         if (collision.CompareTag("Player"))
         {
-            Debug.Log("Player reached finish point!");
+            LevelTimer levelTimer = FindObjectOfType<LevelTimer>();
 
-            SceneController.instance.NextLevel();
+            if (levelTimer != null)
+            {
+                levelTimer.LevelComplete();
+            }
         }
     }
 }
+
 

@@ -16815,10 +16815,15 @@ MonoBehaviour:
   timeRemaining: 60
   timerText: {fileID: 314581991}
   timesUpPanel: {fileID: 1302786409}
+  levelCompletePanel: {fileID: 0}
   restartButtonImage: {fileID: 1325838489}
   quitButtonImage: {fileID: 1947666236}
+  nextLevelButtonImage: {fileID: 0}
+  winQuitButtonImage: {fileID: 0}
   restartOutline: {fileID: 1325838487}
   quitOutline: {fileID: 1947666234}
+  nextLevelOutline: {fileID: 0}
+  winQuitOutline: {fileID: 0}
   restartColor: {r: 0.012922734, g: 0.6226415, b: 0.012922734, a: 1}
   restartSelectedColor: {r: 0, g: 1, b: 0, a: 1}
   quitColor: {r: 0.7056604, g: 0, b: 0, a: 1}
@@ -16826,9 +16831,9 @@ MonoBehaviour:
   audioSource: {fileID: 2044592108}
   levelMusic: {fileID: 8300000, guid: 3c7e6b536e041ea439cba80245264660, type: 3}
   countdownMusic: {fileID: 8300000, guid: 1b558e0896d90cb40a1bc398fa5d7086, type: 3}
+  gameOverMusic: {fileID: 8300000, guid: 83126f19c6239644a9fc26020e9c3502, type: 3}
   levelMusicVolume: 1
   countdownMusicVolume: 0.25
-  gameOverMusic: {fileID: 8300000, guid: 83126f19c6239644a9fc26020e9c3502, type: 3}
   gameOverMusicVolume: 0.5
 --- !u!4 &2044592107
 Transform:
