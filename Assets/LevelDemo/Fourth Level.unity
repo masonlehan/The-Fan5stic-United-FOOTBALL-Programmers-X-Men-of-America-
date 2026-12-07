@@ -633,10 +633,10 @@ MonoBehaviour:
   levelCompleteSound: {fileID: 8300000, guid: d063ed5c21b722540a74bf7218cb7183, type: 3}
   menuMoveSound: {fileID: 8300000, guid: bad48e86e66302944824a48c7bff0c5f, type: 3}
   menuSelectSound: {fileID: 8300000, guid: cea7204ec4cef6448806e2727eec1498, type: 3}
-  levelMusicVolume: 0.4
+  levelMusicVolume: 0.25
   countdownMusicVolume: 0.25
   gameOverMusicVolume: 0.5
-  soundEffectVolume: 0.5
+  soundEffectVolume: 0.25
 --- !u!4 &43005642
 Transform:
   m_ObjectHideFlags: 0

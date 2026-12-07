@@ -8503,7 +8503,7 @@ MonoBehaviour:
   levelMusicVolume: 0.7
   countdownMusicVolume: 0.25
   gameOverMusicVolume: 0.5
-  soundEffectVolume: 0.5
+  soundEffectVolume: 0.25
 --- !u!4 &915563501
 Transform:
   m_ObjectHideFlags: 0

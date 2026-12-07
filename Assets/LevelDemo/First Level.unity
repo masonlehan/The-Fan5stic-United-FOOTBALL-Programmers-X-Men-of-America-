@@ -9092,9 +9092,10 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3489971998947056243, guid: 861d4d8673f212c4ca14d6d2c2b0df56, type: 3}
       propertyPath: m_text
-      value: 'Press Z in Midair to SlamBounce!
+      value: 'Press the Down key in Midair to SlamBounce!
 
-        Press trigger on controller.'
+        Press trigger
+        on controller.'
       objectReference: {fileID: 0}
     - target: {fileID: 5151112747338647916, guid: 861d4d8673f212c4ca14d6d2c2b0df56, type: 3}
       propertyPath: m_Name
@@ -17660,7 +17661,7 @@ MonoBehaviour:
   levelMusicVolume: 1
   countdownMusicVolume: 0.25
   gameOverMusicVolume: 0.5
-  soundEffectVolume: 0.5
+  soundEffectVolume: 0.25
 --- !u!4 &1989812636
 Transform:
   m_ObjectHideFlags: 0
