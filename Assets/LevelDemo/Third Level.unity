@@ -8487,7 +8487,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6300851291044742609, guid: 8eaa3a64a1d5f4e9594199785bc0103b, type: 3}
       propertyPath: m_text
-      value: Loser
+      value: QUIT
       objectReference: {fileID: 0}
     - target: {fileID: 6629298209694864749, guid: 8eaa3a64a1d5f4e9594199785bc0103b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -8531,7 +8531,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7207827486560462682, guid: 8eaa3a64a1d5f4e9594199785bc0103b, type: 3}
       propertyPath: m_text
-      value: Noodle
+      value: RESUME
       objectReference: {fileID: 0}
     - target: {fileID: 7248486776494762003, guid: 8eaa3a64a1d5f4e9594199785bc0103b, type: 3}
       propertyPath: m_IsActive
