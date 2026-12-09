@@ -301,6 +301,9 @@ public class LevelTimer : MonoBehaviour
     public void QuitGame()
     {
         Time.timeScale = 1f;
+        #if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+        #endif
         Application.Quit();
     }
 }
