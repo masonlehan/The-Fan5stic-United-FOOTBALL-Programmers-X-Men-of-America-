@@ -55,5 +55,15 @@ GitHub was really the only main issue in our group because of some stupid file c
 
 Project 2 Groups
 Mason, Shane, Davian, Bill
-[Getting Closer] Audio (Add more audio)
+[Finished] Audio
+[Finished]Added a 4th level
+[Finished]Added a menu 
+[Finished]Added a end game screen
+
+From Mason Lehan's Group
+What worked well? (In between 20 to 200 words, explain what worked well within the group across members, workflows, and mechanics.)
+What worked well was we communicated well and we didn't waste time figuring out who wanted to do what. We all did our fair parts too and no one had any issues with the game itself and no disagreements with ideas at all we knew what we wanted to do.  The audio was really easy to put into the game, and it sounds pretty well with the character when moving.
+What could be improved? (In between 20 to 200 words, explain what could be improved. This may include communication, mechanics, or processes.)
+What could of improved was maybe adding more animation to the business character because it moves but not like how a character should use personally that was me Mason Lehan fault on that one because he didn't make separate layers when making the character, so it was much harder to animate. 
+
 
