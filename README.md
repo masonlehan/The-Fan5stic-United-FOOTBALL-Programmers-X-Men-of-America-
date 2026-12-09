@@ -55,10 +55,16 @@ GitHub was really the only main issue in our group because of some stupid file c
 
 Project 2 Groups
 Mason, Shane, Davian, Bill
-[Finished] Audio
+[Finished] Added all audio
 [Finished]Added a 4th level
-[Finished]Added a menu 
-[Finished]Added a end game screen
+[Finished] Respawn point
+[Finished] death barrier
+[Finished] player collision 
+[Finished] title screen
+[Finished] bus system
+[Finished] put all flags on the levels with respawn points and collision
+[Finished] changed text on pause menu 
+[Finished] Thank you level
 
 From Mason Lehan's Group
 What worked well? (In between 20 to 200 words, explain what worked well within the group across members, workflows, and mechanics.)
